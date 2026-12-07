@@ -23,6 +23,8 @@ resource "aws_autoscaling_group" "app" {
     value               = "AEGIS"
     propagate_at_launch = true
   }
-
+  lifecycle {
+    ignore_changes = [desired_capacity]
+  }
   depends_on = [aws_lb_listener.http]
 }
