@@ -10,7 +10,7 @@ resource "aws_cloudwatch_metric_alarm" "low_healthy_targets" {
   threshold           = 2
   comparison_operator = "LessThanThreshold"
   treat_missing_data  = "missing"
-
+  alarm_actions       = [aws_sns_topic.alerts.arn]
   dimensions = {
     LoadBalancer = aws_lb.aegis.arn_suffix
     TargetGroup  = aws_lb_target_group.app.arn_suffix
