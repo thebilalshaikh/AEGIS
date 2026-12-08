@@ -1,0 +1,20 @@
+name: AWS OIDC test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+
+jobs:
+  verify-identity:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Assume the AEGIS role
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: arn:aws:iam::291761344179:role/AEGIS-GitHubActions
+          aws-region: ap-south-1
+
+      - name: Verify the AWS identity
+        run: aws sts get-caller-identity --query Arn --output text
