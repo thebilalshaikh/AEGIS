@@ -52,6 +52,16 @@ flowchart TD
   and query string. Following the redirect returned `200 OK`. The
   GitHub Actions Terraform plan reported `No changes`.
 
+## Verify the live demo
+
+```powershell
+curl.exe -fsS 'https://aegis.theshaikhbilal.com/health'
+curl.exe -sS -D - -o NUL 'http://aegis.theshaikhbilal.com/health?check=1'
+```
+
+The HTTPS request returns `ok`. The HTTP request returns `301 Moved Permanently`
+with a `Location` header that preserves `/health?check=1` on the HTTPS URL.
+
 ## GitHub Actions
 
 1. **Validate.** Pull requests run Terraform formatting and validation checks
