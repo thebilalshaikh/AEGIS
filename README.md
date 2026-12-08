@@ -9,8 +9,6 @@ traffic to the app. EC2 Auto Scaling replaces unhealthy instances and adjusts
 capacity based on requests per target.
 
 ## Architecture
-
-
 ```mermaid
 flowchart TD
     Client["HTTP client"] --> ALB
