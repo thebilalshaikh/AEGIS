@@ -10,6 +10,25 @@ capacity based on requests per target.
 
 ## Architecture
 
+
+```mermaid
+flowchart TD
+    Client["HTTP client"] --> ALB
+
+    subgraph VPC["AEGIS VPC · Mumbai"]
+        ALB["Public ALB · spans two public subnets"]
+        A["Private EC2 app · ap-south-1a"]
+        B["Private EC2 app · ap-south-1b"]
+        ASG["EC2 Auto Scaling group"]
+
+        ALB --> A
+        ALB --> B
+        ASG -. manages .-> A
+        ASG -. manages .-> B
+    end
+```
+
+
 - **Networking:** One VPC with two public and two private subnets. The load
   balancer spans the public subnets. The app instances have no public IPs.
 - **Traffic:** The ALB checks `/health`. The app security group accepts HTTP
@@ -17,6 +36,9 @@ capacity based on requests per target.
 - **Observability:** CloudWatch tracks healthy targets, request volume, and
   5xx errors. A low-healthy-target alarm sends email through Amazon SNS.
 - **Terraform state:** A versioned S3 bucket stores state with S3 lockfile locking.
+
+
+
 
 ## Verified results
 
