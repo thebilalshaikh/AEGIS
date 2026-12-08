@@ -11,7 +11,7 @@ resource "aws_cloudwatch_dashboard" "aegis" {
         height = 6
 
         properties = {
-          title  = "Healthy ALB targets"
+          title  = "Healthy ALB targets (AEGIS)"
           view   = "timeSeries"
           region = "ap-south-1"
           stat   = "Minimum"
