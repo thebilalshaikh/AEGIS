@@ -62,6 +62,21 @@ curl.exe -sS -D - -o NUL 'http://aegis.theshaikhbilal.com/health?check=1'
 The HTTPS request returns `ok`. The HTTP request returns `301 Moved Permanently`
 with a `Location` header that preserves `/health?check=1` on the HTTPS URL.
 
+## Terraform setup
+
+The lab was tested with Terraform `1.17.2` and AWS provider `6.75.0`.
+The provider lock file includes checksums for Windows and Linux.
+
+For the existing AEGIS environment, authenticate as `aegis-operator` and
+run `terraform init` followed by `terraform plan` from the repository root.
+
+For a new AWS account, first create a versioned S3 state bucket and
+configure `backend.tf` with its bucket name and state key. Update the
+account-specific role and certificate ARNs, and configure DNS for a
+hostname you control. The existing GitHub Actions roles, ACM certificate,
+Hostinger DNS records, and confirmed SNS email subscription were set up separately.
+
+
 ## GitHub Actions
 
 1. **Validate.** Pull requests run Terraform formatting and validation checks
@@ -73,3 +88,18 @@ with a `Location` header that preserves `/health?check=1` on the HTTPS URL.
 
 The deployment test updated the widget title to **Healthy ALB targets (AEGIS)**.
 The new title appeared in CloudWatch, and a follow-up plan reported `No changes`.
+
+## Teardown
+
+When you are ready to take the demo offline, run `terraform plan -destroy`
+from the repository root using the initialized S3 backend and an authorized
+AWS identity. Review the full deletion list before running `terraform destroy`.
+Destroying the stack takes the public demo offline.
+
+After the stack is gone, clean up resources created outside this Terraform
+configuration as needed. These include the AEGIS DNS records, the ACM
+certificate, and the GitHub Actions IAM roles. Check for other repositories
+using the GitHub OIDC provider before removing it.
+
+Keep the S3 state bucket available until teardown succeeds. Archive any
+state versions you need before deleting the bucket.
