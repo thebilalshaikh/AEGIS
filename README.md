@@ -4,14 +4,15 @@
 request-based scaling, and deployments through GitHub Actions.**
 
 AEGIS runs a web application on private EC2 instances across two Availability
-Zones in Mumbai (`ap-south-1`). A public Application Load Balancer routes HTTP
-traffic to the app. EC2 Auto Scaling replaces unhealthy instances and adjusts
+Zones in Mumbai (`ap-south-1`). A public Application Load Balancer terminates HTTPS and forwards requests over HTTP to the private EC2 instances. EC2 Auto Scaling replaces unhealthy instances and adjusts
 capacity based on requests per target.
+
+**Live demo:** [AEGIS health endpoint](https://aegis.theshaikhbilal.com/health) 
 
 ## Architecture
 ```mermaid
 flowchart TD
-    Client["HTTP client"] --> ALB
+    Client["Client"] -->|HTTPS 443| ALB
 
     subgraph VPC["AEGIS VPC · Mumbai"]
         ALB["Public ALB · spans two public subnets"]
@@ -47,6 +48,9 @@ flowchart TD
   then returned to **2**.
 - **Alert delivery:** Triggered the CloudWatch alarm, received the SNS email,
   and verified the alarm returned to `OK` after restoring the threshold.
+- **HTTPS:** The ALB returned `301` for an HTTP request, preserving the path
+  and query string. Following the redirect returned `200 OK`. The
+  GitHub Actions Terraform plan reported `No changes`.
 
 ## GitHub Actions
 
